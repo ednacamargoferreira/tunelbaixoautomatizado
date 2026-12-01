@@ -159,9 +159,15 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
     import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
-    // Preencha com as credenciais do seu projeto Firebase
+    // COLE AQUI SUAS CREDENCIAIS COMPLETAS DO FIREBASE (Configurações do Projeto > Geral > Seus aplicativos)
     const firebaseConfig = {
-      databaseURL: "https://temperaturaambientemorango-default-rtdb.firebaseio.com/"
+      apiKey: "SUA_API_KEY_AQUI",
+      authDomain: "seu-projeto.firebaseapp.com",
+      databaseURL: "https://temperaturaambientemorango-default-rtdb.firebaseio.com/",
+      projectId: "temperaturaambientemorango",
+      storageBucket: "seu-projeto.appspot.com",
+      messagingSenderId: "SEU_SENDER_ID",
+      appId: "SEU_APP_ID"
     };
 
     const app = initializeApp(firebaseConfig);
@@ -169,7 +175,7 @@
 
     let modoAutonomo = true;
 
-    // 1. Escuta contínua das leituras em Tempo Real
+    // 1. Escuta contínua das leituras em Tempo Real (Caminho corrigido)
     const dbRefLeitura = ref(db, 'TemperaturaAmbienteMorango/leitura_atual');
     onValue(dbRefLeitura, (snapshot) => {
       const data = snapshot.val();
@@ -187,7 +193,12 @@
         if(data.status_sistema) {
           document.getElementById('txtStatusLog').innerText = "Última Ação: " + data.status_sistema;
         }
+      } else {
+        document.getElementById('txtStatusLog').innerText = "Status: Nenhum dado encontrado em leitura_atual.";
       }
+    }, (error) => {
+      console.error("Erro ao ler do Firebase:", error);
+      document.getElementById('txtStatusLog').innerText = "Status: Erro de permissão ou conexão com o Firebase.";
     });
 
     // 2. Escuta do Estado do Modo Autônomo
@@ -215,7 +226,7 @@
     // Função para enviar comandos manuais para o Firebase
     window.enviarComando = function(tipo, acao) {
       set(ref(db, `TemperaturaAmbienteMorango/comando_manual/${tipo}`), acao);
-      set(ref(db, 'TemperaturaAmbienteMorango/modo_autonomo'), false); // Força modo manual ao acionar botão
+      set(ref(db, 'TemperaturaAmbienteMorango/modo_autonomo'), false);
     };
 
     function atualizarBadge(id, ligado) {
