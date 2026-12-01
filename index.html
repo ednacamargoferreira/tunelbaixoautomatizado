@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Morangueiro - Túnel Baixo Automatizado</title>
+  
+  <!-- Estilização CSS Moderna -->
+  <style>
+    :root {
+      --primary: #d9534f;
+      --success: #5cb85c;
+      --warning: #f0ad4e;
+      --dark: #2c3e50;
+      --light: #f8f9fa;
+      --card-bg: #ffffff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+
+    body { background-color: #f0f4f8; color: var(--dark); padding: 20px; }
+
+    .header { text-align: center; margin-bottom: 25px; }
+    .header h1 { color: var(--primary); font-size: 1.8rem; margin-bottom: 5px; }
+    .header p { color: #6c757d; font-size: 0.95rem; }
+
+    .grid-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      border-top: 4px solid var(--primary);
+    }
+
+    .card h2 { font-size: 1.1rem; color: var(--dark); margin-bottom: 15px; display: flex; justify-content: space-between; }
+
+    .value-display { font-size: 2.2rem; font-weight: bold; color: var(--dark); }
+    .unit { font-size: 1.1rem; color: #6c757d; }
+
+    .status-badge {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: bold;
+    }
+    .badge-on { background-color: #d4edda; color: #155724; }
+    .badge-off { background-color: #f8d7da; color: #721c24; }
+
+    /* Botões de Controle */
+    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px; }
+    .btn {
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-danger { background-color: var(--primary); color: white; }
+    .btn-success { background-color: var(--success); color: white; }
+    .btn-warning { background-color: var(--warning); color: white; }
+    .btn-secondary { background-color: #6c757d; color: white; }
+    .btn-full { grid-column: span 2; }
+
+    .toggle-section {
+      background-color: #e9ecef;
+      padding: 15px;
+      border-radius: 8px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .status-log { font-size: 0.9rem; color: #495057; font-style: italic; background: #eef2f5; padding: 10px; border-radius: 6px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>🍓 Túnel Baixo Automatizado</h1>
+    <p>Monitoramento Microclimático e Controle Preditivo em Tempo Real</p>
+  </div>
+
+  <div style="max-width: 1200px; margin: 0 auto;">
+    
+    <!-- Painel Principal de Controle da Automação -->
+    <div class="toggle-section">
+      <h3 style="margin-bottom: 10px;">Modo de Operação do Sistema</h3>
+      <button id="btnToggleAutonomia" class="btn btn-success btn-full" onclick="alternarModoAutonomo()" style="font-size: 1.1rem; padding: 15px;">
+        ⚙️ Automação ATIVA (Clique para PARAR)
+      </button>
+      <div class="status-log" id="txtStatusLog">Status: Aguardando conexão com o Firebase...</div>
+    </div>
+
+    <!-- Grid com Sensores e Atuadores -->
+    <div class="grid-container">
+      
+      <!-- Card Sensor Interno -->
+      <div class="card" style="border-top-color: #d9534f;">
+        <h2>🌡️ Clima Interno (Túnel)</h2>
+        <div>
+          <div>Temp: <span class="value-display" id="valTempInt">--</span> <span class="unit">°C</span></div>
+          <div style="margin-top: 10px;">Umidade: <span class="value-display" id="valUmidInt" style="font-size: 1.6rem;">--</span> <span class="unit">%</span></div>
+        </div>
+      </div>
+
+      <!-- Card Sensor Externo -->
+      <div class="card" style="border-top-color: #0275d8;">
+        <h2>🌤️ Clima Externo (Ambiente)</h2>
+        <div>
+          <div>Temp: <span class="value-display" id="valTempExt">--</span> <span class="unit">°C</span></div>
+          <div style="margin-top: 10px;">Umidade: <span class="value-display" id="valUmidExt" style="font-size: 1.6rem;">--</span> <span class="unit">%</span></div>
+        </div>
+      </div>
+
+      <!-- Card Controle dos Motores das Cortinas -->
+      <div class="card" style="border-top-color: #f0ad4e;">
+        <h2>🛞 Motores das Cortinas</h2>
+        <div>Status Subir (Motor 1): <span id="badgeSubir" class="status-badge badge-off">DESLIGADO</span></div>
+        <div style="margin-top: 8px;">Status Descer (Motor 2): <span id="badgeDescer" class="status-badge badge-off">DESLIGADO</span></div>
+        
+        <div class="controls">
+          <button class="btn btn-success" onclick="enviarComando('persiana', 'status=1')">⬆️ Abrir (Subir)</button>
+          <button class="btn btn-danger" onclick="enviarComando('persiana', 'status=0')">⬇️ Fechar (Descer)</button>
+          <button class="btn btn-warning btn-full" onclick="enviarComando('persiana', 'status=2')">⏹️ Parar Motores</button>
+        </div>
+      </div>
+
+      <!-- Card Climatização Ativa (Ventoinhas e Nebulização) -->
+      <div class="card" style="border-top-color: #5bc0de;">
+        <h2>💨 Climatização Ativa</h2>
+        <div>4 Ventoinhas (Exaustão): <span id="badgeVentoinhas" class="status-badge badge-off">DESLIGADO</span></div>
+        <div style="margin-top: 8px;">Kit Nebulização: <span id="badgeNebulizador" class="status-badge badge-off">DESLIGADO</span></div>
+
+        <div class="controls">
+          <button class="btn btn-success" onclick="enviarComando('ventoinha', 'status=1')">🌀 Liga Ventoinhas</button>
+          <button class="btn btn-secondary" onclick="enviarComando('ventoinha', 'status=0')">🛑 Desliga Ventoinhas</button>
+          <button class="btn btn-success" onclick="enviarComando('valvula', 'status=1')">💦 Liga Nebulizador</button>
+          <button class="btn btn-secondary" onclick="enviarComando('valvula', 'status=0')">🛑 Desliga Nebulizador</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Scripts Firebase Web SDK v9 (Modular via CDN) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+    // Preencha com as credenciais do seu projeto Firebase
+    const firebaseConfig = {
+      databaseURL: "https://temperaturaambientemorango-default-rtdb.firebaseio.com/"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    let modoAutonomo = true;
+
+    // 1. Escuta contínua das leituras em Tempo Real
+    const dbRefLeitura = ref(db, 'TemperaturaAmbienteMorango/leitura_atual');
+    onValue(dbRefLeitura, (snapshot) => {
+      const data = snapshot.val();
+      if (data) {
+        document.getElementById('valTempInt').innerText = data.temperatura_interna ? data.temperatura_interna.toFixed(1) : '--';
+        document.getElementById('valUmidInt').innerText = data.umidade_interna ? data.umidade_interna.toFixed(1) : '--';
+        document.getElementById('valTempExt').innerText = data.temperatura_externa ? data.temperatura_externa.toFixed(1) : '--';
+        document.getElementById('valUmidExt').innerText = data.umidade_externa ? data.umidade_externa.toFixed(1) : '--';
+
+        atualizarBadge('badgeSubir', data.motor_1_subir === 'LIGADO');
+        atualizarBadge('badgeDescer', data.motor_2_descer === 'LIGADO');
+        atualizarBadge('badgeVentoinhas', data.quatro_ventoinhas === 'LIGADO');
+        atualizarBadge('badgeNebulizador', data.kit_nebulizacao === 'LIGADO');
+
+        if(data.status_sistema) {
+          document.getElementById('txtStatusLog').innerText = "Última Ação: " + data.status_sistema;
+        }
+      }
+    });
+
+    // 2. Escuta do Estado do Modo Autônomo
+    const dbRefModo = ref(db, 'TemperaturaAmbienteMorango/modo_autonomo');
+    onValue(dbRefModo, (snapshot) => {
+      const val = snapshot.val();
+      modoAutonomo = (val === null) ? true : val;
+      const btn = document.getElementById('btnToggleAutonomia');
+      
+      if (modoAutonomo) {
+        btn.innerText = "⚙️ Automação ATIVA (Clique para PARAR)";
+        btn.className = "btn btn-success btn-full";
+      } else {
+        btn.innerText = "🛑 Automação PAUSADA / MODO MANUAL (Clique para ATIVAR)";
+        btn.className = "btn btn-danger btn-full";
+      }
+    });
+
+    // Função para alternar entre Modo Automático e Modo Manual
+    window.alternarModoAutonomo = function() {
+      const novoModo = !modoAutonomo;
+      set(ref(db, 'TemperaturaAmbienteMorango/modo_autonomo'), novoModo);
+    };
+
+    // Função para enviar comandos manuais para o Firebase
+    window.enviarComando = function(tipo, acao) {
+      set(ref(db, `TemperaturaAmbienteMorango/comando_manual/${tipo}`), acao);
+      set(ref(db, 'TemperaturaAmbienteMorango/modo_autonomo'), false); // Força modo manual ao acionar botão
+    };
+
+    function atualizarBadge(id, ligado) {
+      const el = document.getElementById(id);
+      if (ligado) {
+        el.innerText = "LIGADO";
+        el.className = "status-badge badge-on";
+      } else {
+        el.innerText = "DESLIGADO";
+        el.className = "status-badge badge-off";
+      }
+    }
+  </script>
+</body>
+</html>
