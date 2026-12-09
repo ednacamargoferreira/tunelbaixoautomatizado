@@ -142,12 +142,16 @@
         <h2>💨 Climatização Ativa</h2>
         <div>4 Ventoinhas (Exaustão): <span id="badgeVentoinhas" class="status-badge badge-off">DESLIGADO</span></div>
         <div style="margin-top: 8px;">Kit Nebulização: <span id="badgeNebulizador" class="status-badge badge-off">DESLIGADO</span></div>
+        <!-- Exibição do Solo (colocar logo abaixo de Kit Nebulização) -->
+        <div style="margin-top: 8px;">Umidade do Solo: <strong id="valSoloPct">--</strong>%<span id="badgeSolo" class="status-badge badge-off">AGUARDANDO</span>
+        </div>
 
         <div class="controls">
           <button class="btn btn-success" onclick="enviarComando('ventoinha', 'status=1')">🌀 Liga Ventoinhas</button>
           <button class="btn btn-secondary" onclick="enviarComando('ventoinha', 'status=0')">🛑 Desliga Ventoinhas</button>
           <button class="btn btn-success" onclick="enviarComando('valvula', 'status=1')">💦 Liga Nebulizador</button>
           <button class="btn btn-secondary" onclick="enviarComando('valvula', 'status=0')">🛑 Desliga Nebulizador</button>
+          <button class="btn btn-warning btn-full" onclick="enviarComando('verificar_solo', 'status=1')">🌱 Verificar Solo (Irrigação)</button>
         </div>
       </div>
 
@@ -190,6 +194,18 @@
         atualizarBadge('badgeDescer', data.motor_2_descer === 'LIGADO');
         atualizarBadge('badgeVentoinhas', data.quatro_ventoinhas === 'LIGADO');
         atualizarBadge('badgeNebulizador', data.kit_nebulizacao === 'LIGADO');
+
+        if (data.solo_pct !== undefined) {
+          document.getElementById('valSoloPct').innerText = data.solo_pct.toFixed(0);
+          const elSolo = document.getElementById('badgeSolo');
+        if (data.solo_pct < 35) {
+            elSolo.innerText = "SECO (PRECISA IRRIGAR)";
+            elSolo.className = "status-badge badge-off";
+        } else {
+          elSolo.innerText = "ÚMIDO (OK)";
+          elSolo.className = "status-badge badge-on";
+          }
+        }
 
         if(data.status_sistema) {
           document.getElementById('txtStatusLog').innerText = "Última Ação: " + data.status_sistema;
