@@ -181,7 +181,7 @@
     let modoAutonomo = true;
 
     // 1. Escuta contínua das leituras em Tempo Real (Caminho corrigido)
-    const dbRefLeitura = ref(db, 'TemperaturaAmbienteMorango/leitura_atual');
+    const dbRefLeitura = ref(db, 'TemperaturaAmbienteMorango/atual');
     onValue(dbRefLeitura, (snapshot) => {
       const data = snapshot.val();
       if (data) {
