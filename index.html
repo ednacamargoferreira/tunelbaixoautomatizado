@@ -180,20 +180,21 @@
 
     let modoAutonomo = true;
 
-     // 1. Escuta contínua das leituras em Tempo Real (Caminho corrigido para /atual)
-    const dbRefLeitura = ref(db, 'atual');
+     // 1. Escuta contínua das leituras em Tempo Real (mesmo caminho e campos que o ESP32 grava)
+    const dbRefLeitura = ref(db, 'TemperaturaAmbienteMorango/leitura_atual');
+    const fmt = (v) => (v !== null && v !== undefined) ? Number(v).toFixed(1) : '--';
     onValue(dbRefLeitura, (snapshot) => {
       const data = snapshot.val();
       if (data) {
-        document.getElementById('valTempInt').innerText = (data.temp_int !== null && data.temp_int !== undefined) ? Number(data.temp_int).toFixed(1) : '--';
-        document.getElementById('valUmidInt').innerText = (data.umid_int !== null && data.umid_int !== undefined) ? Number(data.umid_int).toFixed(1) : '--';
-        document.getElementById('valTempExt').innerText = (data.temp_ext !== null && data.temp_ext !== undefined) ? Number(data.temp_ext).toFixed(1) : '--';
-        document.getElementById('valUmidExt').innerText = (data.umid_ext !== null && data.umid_ext !== undefined) ? Number(data.umid_ext).toFixed(1) : '--';
+        document.getElementById('valTempInt').innerText = fmt(data.temperatura_interna);
+        document.getElementById('valUmidInt').innerText = fmt(data.umidade_interna);
+        document.getElementById('valTempExt').innerText = fmt(data.temperatura_externa);
+        document.getElementById('valUmidExt').innerText = fmt(data.umidade_externa);
 
-        atualizarBadge('badgeSubir', data.persiana1 === 'subindo');
-        atualizarBadge('badgeDescer', data.persiana2 === 'descendo');
-        atualizarBadge('badgeVentoinhas', data.ventoinha === 1);
-        atualizarBadge('badgeNebulizador', data.irrigacao === 1);
+        atualizarBadge('badgeSubir', data.persiana1 === 'subindo' || data.persiana2 === 'subindo');
+        atualizarBadge('badgeDescer', data.persiana1 === 'descendo' || data.persiana2 === 'descendo');
+        atualizarBadge('badgeVentoinhas', data.quatro_ventoinhas === 'LIGADO');
+        atualizarBadge('badgeNebulizador', data.kit_nebulizacao === 'LIGADO');
 
         if (data.solo_pct !== undefined && data.solo_pct !== null) {
           document.getElementById('valSoloPct').innerText = Number(data.solo_pct).toFixed(0);
@@ -207,11 +208,11 @@
           }
         }
 
-        if (data.data_hora) {
-          document.getElementById('txtStatusLog').innerText = "Última leitura: " + data.data_hora;
-        }
+        const quando = data.data_hora ? (" | " + data.data_hora) : "";
+        document.getElementById('txtStatusLog').innerText =
+          "Última leitura" + quando + (data.status_sistema ? " | " + data.status_sistema : "");
       } else {
-        document.getElementById('txtStatusLog').innerText = "Status: Nenhum dado encontrado em atual.";
+        document.getElementById('txtStatusLog').innerText = "Status: Nenhum dado encontrado em leitura_atual.";
       }
     }, (error) => {
       console.error("Erro ao ler do Firebase:", error);
