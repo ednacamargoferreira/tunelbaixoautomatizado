@@ -180,38 +180,38 @@
 
     let modoAutonomo = true;
 
-    // 1. Escuta contínua das leituras em Tempo Real (Caminho corrigido)
-    const dbRefLeitura = ref(db, 'TemperaturaAmbienteMorango/atual');
+     // 1. Escuta contínua das leituras em Tempo Real (Caminho corrigido para /atual)
+    const dbRefLeitura = ref(db, 'atual');
     onValue(dbRefLeitura, (snapshot) => {
       const data = snapshot.val();
       if (data) {
-        document.getElementById('valTempInt').innerText = data.temperatura_interna ? data.temperatura_interna.toFixed(1) : '--';
-        document.getElementById('valUmidInt').innerText = data.umidade_interna ? data.umidade_interna.toFixed(1) : '--';
-        document.getElementById('valTempExt').innerText = data.temperatura_externa ? data.temperatura_externa.toFixed(1) : '--';
-        document.getElementById('valUmidExt').innerText = data.umidade_externa ? data.umidade_externa.toFixed(1) : '--';
+        document.getElementById('valTempInt').innerText = (data.temp_int !== null && data.temp_int !== undefined) ? Number(data.temp_int).toFixed(1) : '--';
+        document.getElementById('valUmidInt').innerText = (data.umid_int !== null && data.umid_int !== undefined) ? Number(data.umid_int).toFixed(1) : '--';
+        document.getElementById('valTempExt').innerText = (data.temp_ext !== null && data.temp_ext !== undefined) ? Number(data.temp_ext).toFixed(1) : '--';
+        document.getElementById('valUmidExt').innerText = (data.umid_ext !== null && data.umid_ext !== undefined) ? Number(data.umid_ext).toFixed(1) : '--';
 
-        atualizarBadge('badgeSubir', data.motor_1_subir === 'LIGADO');
-        atualizarBadge('badgeDescer', data.motor_2_descer === 'LIGADO');
-        atualizarBadge('badgeVentoinhas', data.quatro_ventoinhas === 'LIGADO');
-        atualizarBadge('badgeNebulizador', data.kit_nebulizacao === 'LIGADO');
+        atualizarBadge('badgeSubir', data.persiana1 === 'subindo');
+        atualizarBadge('badgeDescer', data.persiana2 === 'descendo');
+        atualizarBadge('badgeVentoinhas', data.ventoinha === 1);
+        atualizarBadge('badgeNebulizador', data.irrigacao === 1);
 
-        if (data.solo_pct !== undefined) {
-          document.getElementById('valSoloPct').innerText = data.solo_pct.toFixed(0);
+        if (data.solo_pct !== undefined && data.solo_pct !== null) {
+          document.getElementById('valSoloPct').innerText = Number(data.solo_pct).toFixed(0);
           const elSolo = document.getElementById('badgeSolo');
-        if (data.solo_pct < 35) {
+          if (data.solo_pct < 35) {
             elSolo.innerText = "SECO (PRECISA IRRIGAR)";
             elSolo.className = "status-badge badge-off";
-        } else {
-          elSolo.innerText = "ÚMIDO (OK)";
-          elSolo.className = "status-badge badge-on";
+          } else {
+            elSolo.innerText = "ÚMIDO (OK)";
+            elSolo.className = "status-badge badge-on";
           }
         }
 
-        if(data.status_sistema) {
-          document.getElementById('txtStatusLog').innerText = "Última Ação: " + data.status_sistema;
+        if (data.data_hora) {
+          document.getElementById('txtStatusLog').innerText = "Última leitura: " + data.data_hora;
         }
       } else {
-        document.getElementById('txtStatusLog').innerText = "Status: Nenhum dado encontrado em leitura_atual.";
+        document.getElementById('txtStatusLog').innerText = "Status: Nenhum dado encontrado em atual.";
       }
     }, (error) => {
       console.error("Erro ao ler do Firebase:", error);
